@@ -1,0 +1,43 @@
+name: Auto-fix CodeRabbit Reviews
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: coderabbit-autofix-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  autofix:
+    if: >
+      github.event.review.user.login == 'coderabbitai[bot]' &&
+      github.event.review.state != 'approved'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Run Antigravity CodeRabbit Autofix
+        uses: asabon/antigravity-coderabbit-autofix@main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          antigravity-api-key: ${{ secrets.ANTIGRAVITY_API_KEY }}
+          test-command: "uv run pytest"
+          max-attempts: 3
+          ignore-nitpicks: true
