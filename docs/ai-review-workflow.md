@@ -23,18 +23,19 @@ flowchart LR
         Retry["定期監視オーケストレーター"]
     end
 
-    PR -->|"2. PR イベント通知 (実行 or スキップ)"| CR
-    CR -->|"3. レビュー結果・スキップ通知"| Labeler
-    Labeler -->|"4. ステータスラベル更新"| PR
+    PR -->|"2. イベント通知 (実行 or スキップ)"| CR
+    CR -->|"3a. スキップ・レビュー結果通知"| Labeler
+    Labeler -->|"3b. ステータスラベル更新"| PR
+
+    Retry -->|"4a. 毎時17分 未レビュー検知"| PR
+    Retry -->|"4b. 自動キック (@coderabbitai review)"| PR
 
     CR -->|"5a. 指摘あり"| Autofix
     Autofix <-->|"5b. 修正生成"| AGY
     Autofix -->|"5c. 検証・修正 push"| PR
-
-    Retry -->|"6a. 毎時17分 状態確認"| PR
-    Retry -->|"6b. 未完了時に再キック"| PR
 ```
 
+> ※ 上記は手動キックを行わない場合の自動処理順を示しています（PR コメントで `@coderabbitai review` を実行し、手動で即時レビューを起動することも可能です）。
 > ※ 図中の各ブロックに対応するワークフローファイル・Action 名の詳細は [3. ワークフロー一覧](#3-ワークフロー一覧) および [4. 使用している主な GitHub Actions](#4-使用している主な-github-actions) を参照してください。
 
 ---
