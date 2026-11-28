@@ -10,32 +10,34 @@
 
 ```mermaid
 flowchart LR
-    Dev["開発者"] -->|"PR作成 / push"| PR["GitHub PR"]
+    Dev["開発者"] -->|"1. PR作成 / push"| PR["GitHub PR"]
 
-    subgraph Sandbox["Sandbox リポジトリ (GitHub Actions)"]
-        CI["ci.yml (uv run pytest)"]
-        Labeler["ai-review-status.yml (ai-review-status-labeler)"]
-        Autofix["coderabbit-autofix.yml (antigravity-coderabbit-autofix)"]
+    subgraph Sandbox["Sandbox リポジトリ"]
+        CI["自動テスト CI"]
+        Labeler["ラベル同期"]
+        Autofix["AI 自動修正"]
     end
 
-    subgraph External["外部サービス / 外部リポジトリ"]
+    subgraph External["外部サービス・リポジトリ"]
         CR["CodeRabbit"]
         AGY["Antigravity / Gemini API"]
-        Retry["asabon/asabon.github.io (ai-review-retry.yml)"]
+        Retry["定期監視オーケストレーター"]
     end
 
-    PR -->|"pull_request"| CI
-    PR <-->|"レビュー / コメント"| CR
-    CR -->|"レビュー結果・スキップ通知"| Labeler
-    Labeler -->|"排他ラベル付与・更新"| PR
+    PR -->|"2a. テスト実行"| CI
+    PR -->|"2b. レビュー依頼"| CR
+    CR -->|"3. レビュー結果・スキップ通知"| Labeler
+    Labeler -->|"4. ステータスラベル更新"| PR
 
-    CR -->|"指摘ありレビュー"| Autofix
-    Autofix <-->|"コード修正依頼"| AGY
-    Autofix -->|"テスト検証・修正コミット push・Resolve"| PR
+    CR -->|"5a. 指摘あり"| Autofix
+    Autofix <-->|"5b. 修正生成"| AGY
+    Autofix -->|"5c. 検証・修正 push"| PR
 
-    Retry -->|"毎時17分 ラベル監視"| PR
-    Retry -->|"@coderabbitai review で再キック"| PR
+    Retry -->|"6a. 毎時17分 状態確認"| PR
+    Retry -->|"6b. 未完了時に再キック"| PR
 ```
+
+> ※ 図中の各ブロックに対応するワークフローファイル・Action 名の詳細は [3. ワークフロー一覧](#3-ワークフロー一覧) および [4. 使用している主な GitHub Actions](#4-使用している主な-github-actions) を参照してください。
 
 ---
 
