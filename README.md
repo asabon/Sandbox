@@ -16,10 +16,14 @@
 ├── tests/
 │   └── test_calculator.py         # ユニットテスト
 ├── AGENTS.md
+├── docs/
+│   └── workflows.md               # ワークフロー構成・使用 Actions の詳細ドキュメント
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
 ```
+
+詳細なワークフロー構成や外部監視との連携については [docs/workflows.md](docs/workflows.md) を参照してください。
 
 ## 付与されるラベル
 
