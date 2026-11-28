@@ -13,7 +13,6 @@ flowchart LR
     Dev["開発者"] -->|"1. PR作成 / push"| PR["GitHub PR"]
 
     subgraph Sandbox["Sandbox リポジトリ"]
-        CI["自動テスト CI"]
         Labeler["ラベル同期"]
         Autofix["AI 自動修正"]
     end
@@ -24,8 +23,7 @@ flowchart LR
         Retry["定期監視オーケストレーター"]
     end
 
-    PR -->|"2a. テスト実行"| CI
-    PR -->|"2b. レビュー依頼"| CR
+    PR -->|"2. レビュー依頼"| CR
     CR -->|"3. レビュー結果・スキップ通知"| Labeler
     Labeler -->|"4. ステータスラベル更新"| PR
 
@@ -43,23 +41,19 @@ flowchart LR
 
 ## 2. 処理シーケンス（連携フロー）
 
-Pull Request の作成からテスト実行、AI コードレビュー、ステータスラベル同期、自動修正、定期再キックまでの流れは以下のとおりです。
+Pull Request の作成から AI コードレビュー、ステータスラベル同期、自動修正、定期再キックまでの流れは以下のとおりです。
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Dev as 開発者
     participant PR as GitHub PR
-    participant CI as ci.yml
     participant CR as CodeRabbit
     participant Labeler as ai-review-status.yml
     participant Autofix as coderabbit-autofix.yml
     participant Retry as asabon.github.io<br/>(ai-review-retry.yml)
 
     Dev->>PR: ブランチ push / PR 作成
-    PR->>CI: pull_request
-    CI-->>PR: uv sync --locked && uv run pytest -v
-
     PR->>CR: 自動レビュー起動
     alt 自動レビューがスキップされた場合 (< 10 stars 等)
         CR-->>PR: スキップコメント / check_run (skipped)
