@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    Dev["開発者"] -->|"1. PR作成 / push"| PR["GitHub PR"]
+    Dev["開発者"] -->|"PR作成 / push"| PR["GitHub PR"]
 
     subgraph Sandbox["Sandbox リポジトリ"]
         Labeler["ラベル同期"]
@@ -23,20 +23,19 @@ flowchart LR
         Retry["定期監視オーケストレーター"]
     end
 
-    PR -->|"2. イベント通知 (実行 or スキップ)"| CR
-    CR -->|"3a. スキップ・レビュー結果通知"| Labeler
-    Labeler -->|"3b. ステータスラベル更新"| PR
+    PR -->|"PRイベント (レビュー / スキップ)"| CR
+    CR -->|"スキップ・レビュー結果"| Labeler
+    Labeler -->|"ステータスラベル更新"| PR
 
-    Retry -->|"4a. 毎時17分 未レビュー検知"| PR
-    Retry -->|"4b. 自動キック (@coderabbitai review)"| PR
+    Retry -->|"未レビュー・スキップ検知"| PR
+    Retry -->|"@coderabbitai review で再キック"| PR
 
-    CR -->|"5a. 指摘あり"| Autofix
-    Autofix <-->|"5b. 修正生成"| AGY
-    Autofix -->|"5c. 検証・修正 push"| PR
+    CR -->|"指摘ありレビュー"| Autofix
+    Autofix <-->|"修正生成"| AGY
+    Autofix -->|"検証・修正 push"| PR
 ```
 
-> ※ 上記は手動キックを行わない場合の自動処理順を示しています（PR コメントで `@coderabbitai review` を実行し、手動で即時レビューを起動することも可能です）。
-> ※ 図中の各ブロックに対応するワークフローファイル・Action 名の詳細は [3. ワークフロー一覧](#3-ワークフロー一覧) および [4. 使用している主な GitHub Actions](#4-使用している主な-github-actions) を参照してください。
+> ※ 時系列の処理順は [2. 処理シーケンス（連携フロー）](#2-処理シーケンス連携フロー) を、各ブロックに対応するワークフローファイル・Action 名は [3. ワークフロー一覧](#3-ワークフロー一覧) および [4. 使用している主な GitHub Actions](#4-使用している主な-github-actions) を参照してください。
 
 ---
 
