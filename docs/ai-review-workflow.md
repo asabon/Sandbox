@@ -17,10 +17,13 @@ flowchart LR
         Autofix["自動修正"]
     end
 
-    subgraph External["外部"]
+    subgraph OtherRepo["別リポジトリ"]
+        Retry["定期監視"]
+    end
+
+    subgraph External["外部サービス"]
         CR["CodeRabbit"]
         AGY["Antigravity"]
-        Retry["定期監視"]
     end
 
     PR -->|"PR通知"| CR
