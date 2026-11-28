@@ -13,7 +13,7 @@ flowchart LR
     Dev["開発者"] -->|"push / PR"| PR["PR"]
 
     subgraph Sandbox["Sandbox"]
-        Labeler["ラベル同期"]
+        Labeler["状態更新"]
         Autofix["自動修正"]
     end
 
