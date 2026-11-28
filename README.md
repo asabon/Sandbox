@@ -8,12 +8,14 @@
 .
 ├── .github/
 │   └── workflows/
-│       ├── ai-review-status.yml  # asabon/ai-review-status-labeler@v1 の実行ワークフロー
-│       └── ci.yml                # uv を使ったサンプルコード用の簡易テストワークフロー
+│       ├── ai-review-status.yml   # asabon/ai-review-status-labeler@v1 の実行ワークフロー
+│       ├── ci.yml                 # uv を使ったサンプルコード用の簡易テストワークフロー
+│       └── coderabbit-autofix.yml # asabon/antigravity-coderabbit-autofix@main の実行ワークフロー
 ├── src/
-│   └── calculator.py             # レビュー対象のサンプルコード
+│   └── calculator.py              # レビュー対象のサンプルコード
 ├── tests/
-│   └── test_calculator.py        # ユニットテスト
+│   └── test_calculator.py         # ユニットテスト
+├── AGENTS.md
 ├── pyproject.toml
 ├── uv.lock
 └── README.md
@@ -32,9 +34,9 @@
 
 ## 動作確認手順
 
-1. **GitHub に `main` ブランチを push**
-   ワークフロー定義（`.github/workflows/ai-review-status.yml`）をデフォルトブランチに反映します。
-   また、リポジトリに CodeRabbit GitHub App がインストールされていることを確認してください。
+1. **GitHub に `main` ブランチを push & Secrets 設定**
+   ワークフロー定義をデフォルトブランチに反映し、リポジトリに CodeRabbit GitHub App がインストールされていることを確認してください。
+   また、`coderabbit-autofix.yml` を動作させるため、リポジトリの **Settings > Secrets and variables > Actions** に `ANTIGRAVITY_API_KEY` を登録してください。
 
 2. **テスト用ブランチを作成して Pull Request を開く**
    - **指摘あり（`ai: changes-requested`）の確認**:
