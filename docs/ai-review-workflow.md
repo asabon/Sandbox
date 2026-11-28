@@ -10,29 +10,29 @@
 
 ```mermaid
 flowchart LR
-    Dev["開発者"] -->|"PR作成 / push"| PR["GitHub PR"]
+    Dev["開発者"] -->|"push / PR"| PR["PR"]
 
-    subgraph Sandbox["Sandbox リポジトリ"]
+    subgraph Sandbox["Sandbox"]
         Labeler["ラベル同期"]
-        Autofix["AI 自動修正"]
+        Autofix["自動修正"]
     end
 
-    subgraph External["外部サービス・リポジトリ"]
+    subgraph External["外部"]
         CR["CodeRabbit"]
-        AGY["Antigravity / Gemini API"]
-        Retry["定期監視オーケストレーター"]
+        AGY["Antigravity"]
+        Retry["定期監視"]
     end
 
-    PR -->|"PRイベント (レビュー / スキップ)"| CR
-    CR -->|"スキップ・レビュー結果"| Labeler
-    Labeler -->|"ステータスラベル更新"| PR
+    PR -->|"PR通知"| CR
+    CR -->|"結果通知"| Labeler
+    Labeler -->|"ラベル更新"| PR
 
-    Retry -->|"未レビュー・スキップ検知"| PR
-    Retry -->|"@coderabbitai review で再キック"| PR
+    Retry -->|"状態監視"| PR
+    Retry -->|"再キック"| PR
 
-    CR -->|"指摘ありレビュー"| Autofix
-    Autofix <-->|"修正生成"| AGY
-    Autofix -->|"検証・修正 push"| PR
+    CR -->|"指摘あり"| Autofix
+    Autofix <-->|"修正案"| AGY
+    Autofix -->|"修正 push"| PR
 ```
 
 > ※ 時系列の処理順は [2. 処理シーケンス（連携フロー）](#2-処理シーケンス連携フロー) を、各ブロックに対応するワークフローファイル・Action 名は [3. ワークフロー一覧](#3-ワークフロー一覧) および [4. 使用している主な GitHub Actions](#4-使用している主な-github-actions) を参照してください。
