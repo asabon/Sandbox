@@ -86,59 +86,41 @@ sequenceDiagram
 
 ## 3. ワークフロー一覧
 
-### 3.1 `.github/workflows/ai-review-status.yml`（AI レビューステータス同期）
+### 3.1 `.github/workflows/ai-review-status.yml`（状態更新）
 
-- **目的**: CodeRabbit のレビュー結果や PR の更新状況に応じて、排他的なステータスラベルを PR に付与・更新します。
+- **役割**: CodeRabbit 関連イベントや PR 更新を検知し、[`asabon/ai-review-status-labeler`](https://github.com/asabon/ai-review-status-labeler)（`@v1`）を呼び出してステータスラベルを同期します（ラベル定義・判定ロジックはリンク先の Action 本体に準拠）。
 - **トリガー**:
   - `issue_comment`（`created`, `edited` / `coderabbitai[bot]` のみ）
   - `pull_request_review`（`submitted` / `coderabbitai[bot]` のみ）
   - `check_run`（`completed` / `app.slug == 'coderabbitai'` のみ）
   - `pull_request`（`synchronize`）
 - **権限 (`permissions`)**:
-  - `pull-requests: write`（ラベル付与・削除、PR 情報取得）
-  - `issues: write`（不足ラベルの自動作成）
-  - `contents: read`
-  - `checks: read`（`check_run` メタデータ参照）
+  - `pull-requests: write` / `issues: write` / `contents: read` / `checks: read`
 - **Concurrency**:
-  - `group: ai-review-status-${{ ... }}`（PR 単位または head SHA 単位でグループ化、`cancel-in-progress: false`）
-
-#### 管理されるラベル
-
-| ラベル | 色 | 付与条件 |
-| :--- | :--- | :--- |
-| `ai: not-reviewed` | `#cfd3d7` | 既存 AI ラベル付き PR への新規コミット push、または自動レビューのスキップ／一時停止 |
-| `ai: skipped` | `#fbca04` | レート制限や `check_run` の失敗・タイムアウト等による中断 |
-| `ai: changes-requested` | `#d93f0b` | `changes_requested` または actionable comments 検出時 |
-| `ai: approved` | `#0e8a16` | 指摘事項なしでレビュー完了時 |
+  - `group: ai-review-status-${{ ... }}`（PR 単位または head SHA 単位で直列実行、`cancel-in-progress: false`）
 
 ---
 
-### 3.2 `.github/workflows/coderabbit-autofix.yml`（AI レビュー自動修正）
+### 3.2 `.github/workflows/coderabbit-autofix.yml`（自動修正）
 
-- **目的**: CodeRabbit が投稿した未解決のレビュー指摘（`nitpick` 以外）を Antigravity SDK で自動修正し、テスト通過後にコミット・push・スレッド解決を行います。
+- **役割**: CodeRabbit のレビュー提出（承認以外）を検知し、[`asabon/antigravity-coderabbit-autofix`](https://github.com/asabon/antigravity-coderabbit-autofix)（`@main`）を呼び出して自動修正を行います（修正・スレッド解決の動作仕様はリンク先の Action 本体に準拠）。
 - **トリガー**:
-  - `pull_request_review`（`types: [submitted]`）
+  - `pull_request_review`（`submitted`）
   - **条件 (`if`)**: `github.event.review.user.login == 'coderabbitai[bot]' && github.event.review.state != 'approved'`
 - **権限 (`permissions`)**:
-  - `contents: write`（修正コミットの push）
-  - `pull-requests: write`（レビューコメント返信・スレッド Resolve）
+  - `contents: write` / `pull-requests: write`
 - **Concurrency**:
   - `group: coderabbit-autofix-${{ github.event.pull_request.number }}`（`cancel-in-progress: true`）
-- **前提環境・Secrets**:
+- **Sandbox 側の設定・前提**:
   - リポジトリ Secrets に `ANTIGRAVITY_API_KEY` の登録が必要です。
-  - `test-command: "uv run pytest"` を実行するため、ジョブ内で事前に `astral-sh/setup-uv@v5` と `uv sync --locked` を実行しています。
+  - `test-command: "uv run pytest"` を実行するため、事前に `astral-sh/setup-uv@v5` と `uv sync --locked` を実行しています。
+  - 入力パラメータとして `max-attempts: 3`、`ignore-nitpicks: true` を指定しています。
 
 ---
 
-### 3.3 外部連携: `asabon/asabon.github.io`（`ai-review-retry.yml`）
+### 3.3 外部連携: [`asabon/asabon.github.io`](https://github.com/asabon/asabon.github.io)（`ai-review-retry.yml`）
 
-- **目的**: `asabon` / `asabon-lab` 配下の全リポジトリを横断監視し、レビューがスキップまたは未実施のままになっている PR に対して自動で `@coderabbitai review` を再キックします。
-- **スケジュール**: 毎時 17 分（`cron: '17 * * * *'`）および手動実行（`workflow_dispatch`）
-- **対象ラベル**: `ai: skipped`, `ai: changes-requested`（新コミットがある場合）, `ai: not-reviewed`
-- **主なガード条件**:
-  - クールダウン: 直近の AI アクティビティ（レビュー／コメント／再キック）から **55 分以上** 経過していること
-  - コミット猶予: 最新コミットから **10 分以上** 経過していること（自動レビュー進行中との重複防止）
-  - 実行上限: 1 回の実行につき全リポジトリ合計で **最大 1 件** までキック（1 時間あたりのレート制限保護）
+- **役割**: `asabon` / `asabon-lab` 配下を定期監視（毎時 17 分）し、`ai: skipped` / `ai: not-reviewed` 等が付いた PR に対して自動で `@coderabbitai review` を再キックする外部ワークフローです（詳細な判定条件はリンク先リポジトリの定義に準拠）。
 
 ---
 
