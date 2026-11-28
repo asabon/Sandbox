@@ -4,7 +4,42 @@
 
 ---
 
-## 1. 全体連携フロー
+## 1. 全体構成図（アーキテクチャ）
+
+リポジトリ内のワークフローと、外部の AI サービス・監視リポジトリがどのように連携して「レビュー → ラベル管理 → 自動修正 → 再レビュー」のループを構成しているかの全体像です。
+
+```mermaid
+flowchart LR
+    Dev["開発者"] -->|"PR作成 / push"| PR["GitHub PR"]
+
+    subgraph Sandbox["Sandbox リポジトリ (GitHub Actions)"]
+        CI["ci.yml (uv run pytest)"]
+        Labeler["ai-review-status.yml (ai-review-status-labeler)"]
+        Autofix["coderabbit-autofix.yml (antigravity-coderabbit-autofix)"]
+    end
+
+    subgraph External["外部サービス / 外部リポジトリ"]
+        CR["CodeRabbit"]
+        AGY["Antigravity / Gemini API"]
+        Retry["asabon/asabon.github.io (ai-review-retry.yml)"]
+    end
+
+    PR -->|"pull_request"| CI
+    PR <-->|"レビュー / コメント"| CR
+    CR -->|"レビュー結果・スキップ通知"| Labeler
+    Labeler -->|"排他ラベル付与・更新"| PR
+
+    CR -->|"指摘ありレビュー"| Autofix
+    Autofix <-->|"コード修正依頼"| AGY
+    Autofix -->|"テスト検証・修正コミット push・Resolve"| PR
+
+    Retry -->|"毎時17分 ラベル監視"| PR
+    Retry -->|"@coderabbitai review で再キック"| PR
+```
+
+---
+
+## 2. 処理シーケンス（連携フロー）
 
 Pull Request の作成からテスト実行、AI コードレビュー、ステータスラベル同期、自動修正、定期再キックまでの流れは以下のとおりです。
 
@@ -50,9 +85,9 @@ sequenceDiagram
 
 ---
 
-## 2. ワークフロー一覧
+## 3. ワークフロー一覧
 
-### 2.1 `.github/workflows/ci.yml`（CI テスト）
+### 3.1 `.github/workflows/ci.yml`（CI テスト）
 
 - **目的**: サンプルコードのユニットテストを `uv` 環境で実行し、PR や `main` への変更に問題がないか検証します。
 - **トリガー**:
@@ -66,7 +101,7 @@ sequenceDiagram
 
 ---
 
-### 2.2 `.github/workflows/ai-review-status.yml`（AI レビューステータス同期）
+### 3.2 `.github/workflows/ai-review-status.yml`（AI レビューステータス同期）
 
 - **目的**: CodeRabbit のレビュー結果や PR の更新状況に応じて、排他的なステータスラベルを PR に付与・更新します。
 - **トリガー**:
@@ -93,7 +128,7 @@ sequenceDiagram
 
 ---
 
-### 2.3 `.github/workflows/coderabbit-autofix.yml`（AI レビュー自動修正）
+### 3.3 `.github/workflows/coderabbit-autofix.yml`（AI レビュー自動修正）
 
 - **目的**: CodeRabbit が投稿した未解決のレビュー指摘（`nitpick` 以外）を Antigravity SDK で自動修正し、テスト通過後にコミット・push・スレッド解決を行います。
 - **トリガー**:
@@ -110,7 +145,7 @@ sequenceDiagram
 
 ---
 
-### 2.4 外部連携: `asabon/asabon.github.io`（`ai-review-retry.yml`）
+### 3.4 外部連携: `asabon/asabon.github.io`（`ai-review-retry.yml`）
 
 - **目的**: `asabon` / `asabon-lab` 配下の全リポジトリを横断監視し、レビューがスキップまたは未実施のままになっている PR に対して自動で `@coderabbitai review` を再キックします。
 - **スケジュール**: 毎時 17 分（`cron: '17 * * * *'`）および手動実行（`workflow_dispatch`）
@@ -122,7 +157,7 @@ sequenceDiagram
 
 ---
 
-## 3. 使用している主な GitHub Actions
+## 4. 使用している主な GitHub Actions
 
 | Action | 指定バージョン | 用途 | 備考 |
 | :--- | :--- | :--- | :--- |
@@ -133,7 +168,7 @@ sequenceDiagram
 
 ---
 
-## 4. 運用上の注意点
+## 5. 運用上の注意点
 
 1. **`< 10 stars` の Public リポジトリにおける初回レビュー**
    スター数が 10 未満の Public リポジトリでは CodeRabbit の自動レビューがスキップされるため、PR 作成直後は `ai: not-reviewed` が付与されます。手動で `@coderabbitai review` をコメントするか、`asabon/asabon.github.io` の定期再キック（55 分クールダウン後）をお待ちください。
