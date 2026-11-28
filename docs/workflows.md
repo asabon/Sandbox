@@ -23,7 +23,7 @@ flowchart LR
         Retry["定期監視オーケストレーター"]
     end
 
-    PR -->|"2. レビュー依頼"| CR
+    PR -->|"2. PR イベント通知 (実行 or スキップ)"| CR
     CR -->|"3. レビュー結果・スキップ通知"| Labeler
     Labeler -->|"4. ステータスラベル更新"| PR
 
@@ -54,7 +54,7 @@ sequenceDiagram
     participant Retry as asabon.github.io<br/>(ai-review-retry.yml)
 
     Dev->>PR: ブランチ push / PR 作成
-    PR->>CR: 自動レビュー起動
+    PR->>CR: PR イベント通知 (レビュー実行 or スキップ)
     alt 自動レビューがスキップされた場合 (< 10 stars 等)
         CR-->>PR: スキップコメント / check_run (skipped)
         PR->>Labeler: issue_comment / check_run
