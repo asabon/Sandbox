@@ -1,6 +1,6 @@
-# ワークフロー構成と使用 Actions リファレンス
+# CodeRabbit × Antigravity PR レビュー＆自動修正ワークフロー
 
-このドキュメントでは、`Sandbox` リポジトリに導入されている GitHub Actions ワークフローの全体構成、外部監視ワークフローとの連携フロー、および各ワークフローで使用している Action の仕様をまとめています。
+このドキュメントでは、CodeRabbit による AI コードレビュー、ステータスラベル同期、Antigravity SDK を用いた自動修正、および外部の定期監視による再キックを組み合わせた PR レビュー＆自動修正ワークフローの構成と使用 Actions をまとめています。
 
 ---
 
@@ -83,21 +83,7 @@ sequenceDiagram
 
 ## 3. ワークフロー一覧
 
-### 3.1 `.github/workflows/ci.yml`（CI テスト）
-
-- **目的**: サンプルコードのユニットテストを `uv` 環境で実行し、PR や `main` への変更に問題がないか検証します。
-- **トリガー**:
-  - `pull_request`（`branches: [main]`）
-  - `push`（`branches: [main]`）
-- **実行内容**:
-  1. `actions/checkout@v4` でコードを取得
-  2. `astral-sh/setup-uv@v5`（`enable-cache: true`）で `uv` をセットアップ
-  3. `uv sync --locked` で依存関係をロックファイルどおりにインストール
-  4. `uv run pytest -v` でテストを実行
-
----
-
-### 3.2 `.github/workflows/ai-review-status.yml`（AI レビューステータス同期）
+### 3.1 `.github/workflows/ai-review-status.yml`（AI レビューステータス同期）
 
 - **目的**: CodeRabbit のレビュー結果や PR の更新状況に応じて、排他的なステータスラベルを PR に付与・更新します。
 - **トリガー**:
@@ -124,7 +110,7 @@ sequenceDiagram
 
 ---
 
-### 3.3 `.github/workflows/coderabbit-autofix.yml`（AI レビュー自動修正）
+### 3.2 `.github/workflows/coderabbit-autofix.yml`（AI レビュー自動修正）
 
 - **目的**: CodeRabbit が投稿した未解決のレビュー指摘（`nitpick` 以外）を Antigravity SDK で自動修正し、テスト通過後にコミット・push・スレッド解決を行います。
 - **トリガー**:
@@ -141,7 +127,7 @@ sequenceDiagram
 
 ---
 
-### 3.4 外部連携: `asabon/asabon.github.io`（`ai-review-retry.yml`）
+### 3.3 外部連携: `asabon/asabon.github.io`（`ai-review-retry.yml`）
 
 - **目的**: `asabon` / `asabon-lab` 配下の全リポジトリを横断監視し、レビューがスキップまたは未実施のままになっている PR に対して自動で `@coderabbitai review` を再キックします。
 - **スケジュール**: 毎時 17 分（`cron: '17 * * * *'`）および手動実行（`workflow_dispatch`）
