@@ -2,7 +2,7 @@
 
 ## リポジトリ概要
 
-このリポジトリは `asabon/ai-review-status-labeler` の動作検証用サンドボックスです。
+このリポジトリは各種ツール・GitHub Actions ワークフローの動作検証用サンドボックスです（現在は `asabon/ai-review-status-labeler` および `asabon/asabon.github.io` の監視ワークフローとの連携検証などを実施しています）。
 
 ## Git 運用ルール
 
