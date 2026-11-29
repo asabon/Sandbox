@@ -112,7 +112,7 @@ sequenceDiagram
 - **Concurrency**:
   - `group: coderabbit-autofix-${{ github.event.pull_request.number }}`（`cancel-in-progress: true`）
 - **Sandbox 側の設定・前提**:
-  - リポジトリ Secrets に `ANTIGRAVITY_API_KEY` の登録が必要です。
+  - リポジトリ Secrets に `ANTIGRAVITY_API_KEY` の登録が必要です（ただし Fork からの PR では `pull_request_review` が読み取り専用の `GITHUB_TOKEN` かつリポジトリ Secrets なしで実行されるため、キーを登録しても自動修正は動作せず手動対応が必要です）。
   - `test-command: "uv run pytest"` を実行するため、事前に `astral-sh/setup-uv@v5` と `uv sync --locked` を実行しています。
   - 入力パラメータとして `max-attempts: 3`、`ignore-nitpicks: true` を指定しています。
 
@@ -140,6 +140,6 @@ sequenceDiagram
 1. **`< 10 stars` の Public リポジトリにおける初回レビュー**
    スター数が 10 未満の Public リポジトリでは CodeRabbit の自動レビューがスキップされるため、PR 作成直後は `ai: not-reviewed` が付与されます。手動で `@coderabbitai review` をコメントするか、`asabon/asabon.github.io` の定期再キック（55 分クールダウン後）をお待ちください。
 2. **`GITHUB_TOKEN` による push とワークフロー連鎖**
-   `coderabbit-autofix.yml` はデフォルトの `GITHUB_TOKEN` を使用して修正コミットを push します。GitHub Actions の仕様により、`GITHUB_TOKEN` による push 自体は他の GitHub Actions ワークフロー（`pull_request: synchronize` 等）を連鎖起動しませんが、CodeRabbit の再レビューや定期監視オーケストレーターは通常どおり機能します。
+   `coderabbit-autofix.yml` はデフォルトの `GITHUB_TOKEN` を使用して修正コミットを push します。GitHub の仕様により、`GITHUB_TOKEN` を用いた PR 更新では承認が必要な（approval-required）`pull_request: synchronize` ワークフロー実行が作成されますが、CodeRabbit の再レビューや定期監視オーケストレーターは通常どおり機能します。
 3. **無限ループ防止**
-   `antigravity-coderabbit-autofix` は `max-attempts: 3` により 1 つの PR あたりの自動修正コミット数を上限 3 回に制限しています。
+   `antigravity-coderabbit-autofix` に `max-attempts: 3` を指定していますが、Action 側はチェックアウト履歴の直近 50 コミット以内にある一致コミットのみをカウントする仕様です。ベースブランチから引き継いだコミットが含まれる場合や、3 回目の自動修正後に 50 コミット以上進んだ場合は再度実行が許可され得るため、厳密な PR 単位の上限ではありません。
