@@ -49,7 +49,7 @@ AI レビュー連携ワークフローの詳細は [docs/ai-review-workflow.md]
    - **指摘あり（`ai: changes-requested`）の確認**:
      例として `src/calculator.py` にゼロ除算チェック漏れやバグのある関数を追加して PR を作成します。
    - **指摘なし（`ai: approved`）の確認**:
-     指摘を修正するコミットを push し、まず `pull_request (synchronize)` によって `ai: not-reviewed` に遷移すること、その後 CodeRabbit の再レビュー完了で `ai: approved` に遷移することを確認します。
+     指摘を修正するコミットを push し、まず `pull_request (synchronize)` によって `ai: not-reviewed` に遷移すること、その後 CodeRabbit の再レビュー完了で `ai: approved` に遷移することを確認します（※ Fork PR で通常の読み取り専用 `GITHUB_TOKEN` が使われる場合は `synchronize` 時にラベルを更新できないため、別のイベントで更新されるまで直前のラベルが残ります）。
    - **スキップ & 自動再キック連携の確認（`ai: not-reviewed` / `ai: skipped`）**:
      スター数が 10 未満の Public リポジトリ等で自動レビューがスキップされた場合や、`@coderabbitai pause`・レート制限でスキップされた場合の挙動を確認します（手動実行は PR コメントで `@coderabbitai review`、自動実行は `asabon/asabon.github.io` の毎時 17 分オーケストレーターにより再キックされます）。
 
