@@ -75,7 +75,7 @@ sequenceDiagram
     end
 ```
 
-> ※ Fork PR で通常の読み取り専用 `GITHUB_TOKEN` が使われる場合、`pull_request (synchronize)` 時に `Labeler` はラベルを更新できず、別のイベント（`issue_comment` / `pull_request_review` / `check_run`）で更新されるまで直前のラベルが残ります。
+> ※ Fork PR で通常の読み取り専用 `GITHUB_TOKEN` が使われる場合、`pull_request (synchronize)` および `pull_request_review` 時に `Labeler` はラベルを更新できず、別のイベント（`issue_comment` / `check_run`）で更新されるまで直前のラベルが残ります。
 
 ---
 
@@ -115,5 +115,5 @@ sequenceDiagram
 1. **`< 10 stars` の Public リポジトリにおける初回レビューと定期再キックの回数制限**
    スター数が 10 未満の Public リポジトリでは CodeRabbit の自動レビューがスキップされるため、PR 作成直後は `ai: not-reviewed` が付与されます。手動で `@coderabbitai review` をコメントするか、`asabon/asabon.github.io` の定期再キックをお待ちください。
    なお、`asabon/asabon.github.io` の定期監視ワークフローは **1 回の実行につき最大 1 件** のみレビューを再キックする仕様です。対象となる PR が複数ある場合は他の PR が次回以降の定期実行へ繰り越されるため、55 分のクールダウン経過後の次の実行で必ずしも即座に再キックされるとは限りません（追加の待機時間が発生する場合があります）。
-2. **Fork PR における `synchronize` 時のラベル遷移**
-   Fork からの PR で通常の読み取り専用 `GITHUB_TOKEN` が使われる場合、`pull_request (synchronize)` イベントでは `ai-review-status-labeler` がラベルを更新できないため、別のイベント（`issue_comment` / `pull_request_review` / `check_run`）によって更新されるまで直前のラベルが残ります。
+2. **Fork PR における `synchronize` / `pull_request_review` 時のラベル遷移**
+   Fork からの PR で通常の読み取り専用 `GITHUB_TOKEN` が使われる場合、`pull_request (synchronize)` および `pull_request_review` イベントでは `ai-review-status-labeler` がラベルを更新できないため、別のイベント（`issue_comment` / `check_run`）によって更新されるまで直前のラベルが残ります。
