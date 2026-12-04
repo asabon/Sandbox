@@ -25,3 +25,8 @@ def divide(a: float, b: float) -> float:
     if b == 0:
         raise ValueError("Cannot divide by zero")
     return a / b
+
+
+def average(numbers: list[float]) -> float:
+    """Return the arithmetic mean of numbers."""
+    return sum(numbers) / len(numbers)
