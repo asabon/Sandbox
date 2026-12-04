@@ -28,5 +28,11 @@ def divide(a: float, b: float) -> float:
 
 
 def average(numbers: list[float]) -> float:
-    """Return the arithmetic mean of numbers."""
+    """Return the arithmetic mean of numbers.
+
+    Raises:
+        ValueError: If ``numbers`` is empty.
+    """
+    if not numbers:
+        raise ValueError("Cannot compute average of an empty list")
     return sum(numbers) / len(numbers)
