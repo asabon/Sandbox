@@ -27,6 +27,9 @@ class TestCalculator(unittest.TestCase):
         with self.assertRaises(ValueError):
             average([])
 
+    def test_average_large_values(self) -> None:
+        self.assertEqual(average([1e308, 1e308]), 1e308)
+
 
 if __name__ == "__main__":
     unittest.main()

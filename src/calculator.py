@@ -1,5 +1,7 @@
 """Simple calculator module used as a sample target for AI code review."""
 
+import statistics
+
 
 def add(a: float, b: float) -> float:
     """Return the sum of two numbers."""
@@ -35,4 +37,4 @@ def average(numbers: list[float]) -> float:
     """
     if not numbers:
         raise ValueError("Cannot compute average of an empty list")
-    return sum(numbers) / len(numbers)
+    return statistics.mean(numbers)
