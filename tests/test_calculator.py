@@ -1,6 +1,6 @@
 import unittest
 
-from src.calculator import add, divide, multiply, subtract
+from src.calculator import add, average, divide, multiply, subtract
 
 
 class TestCalculator(unittest.TestCase):
@@ -19,6 +19,16 @@ class TestCalculator(unittest.TestCase):
     def test_divide_by_zero(self) -> None:
         with self.assertRaises(ValueError):
             divide(10, 0)
+
+    def test_average(self) -> None:
+        self.assertEqual(average([2, 4, 6]), 4)
+
+    def test_average_empty(self) -> None:
+        with self.assertRaises(ValueError):
+            average([])
+
+    def test_average_large_values(self) -> None:
+        self.assertEqual(average([1e308, 1e308]), 1e308)
 
 
 if __name__ == "__main__":

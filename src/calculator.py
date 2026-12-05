@@ -1,5 +1,7 @@
 """Simple calculator module used as a sample target for AI code review."""
 
+import statistics
+
 
 def add(a: float, b: float) -> float:
     """Return the sum of two numbers."""
@@ -25,3 +27,14 @@ def divide(a: float, b: float) -> float:
     if b == 0:
         raise ValueError("Cannot divide by zero")
     return a / b
+
+
+def average(numbers: list[float]) -> float:
+    """Return the arithmetic mean of numbers.
+
+    Raises:
+        ValueError: If ``numbers`` is empty.
+    """
+    if not numbers:
+        raise ValueError("Cannot compute average of an empty list")
+    return statistics.mean(numbers)
